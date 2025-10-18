@@ -1,0 +1,102 @@
+// components/site-header.tsx
+import Link from 'next/link';
+import Image from 'next/image';
+
+const SiteHeader = () => {
+  return (
+    <header>
+      <nav>
+        <Link href="/">
+          <Image
+            src="/images/logo-sdbs.png"
+            alt="San Diego Butcher Supply logo"
+            width={120}
+            height={36}
+            className="h-8 w-auto object-contain"
+            priority
+          />
+        </Link>
+        {/* rest of code here */}
+      </nav>
+    </header>
+  );
+};
+
+export default SiteHeader;
+
+// app/page.tsx
+import Image from 'next/image';
+
+const HomePage = () => {
+  return (
+    <div>
+      {/* rest of code here */}
+      <footer>
+        <div className="footer-brand">
+          <Image
+            src="/images/logo-sdbs.png"
+            alt="San Diego Butcher Supply logo"
+            width={128}
+            height={36}
+            className="h-9 w-auto object-contain"
+          />
+        </div>
+        {/* rest of code here */}
+      </footer>
+    </div>
+  );
+};
+
+export default HomePage;
+
+// components/product-grid.tsx
+import Image from 'next/image';
+
+const ProductGrid = () => {
+  return (
+    <div className="product-grid">
+      {/* rest of code here */}
+      <div className="product-card">
+        <div className="pointer-events-none absolute inset-0">
+          <Image
+            src="/images/logo-sdbs.png"
+            alt=""
+            width={88}
+            height={28}
+            className="opacity-0 group-hover:opacity-80 transition-opacity duration-300 object-contain"
+          />
+        </div>
+        {/* rest of code here */}
+      </div>
+      {/* rest of code here */}
+    </div>
+  );
+};
+
+export default ProductGrid;
+
+// components/subscription-section.tsx
+import Image from 'next/image';
+
+const SubscriptionSection = () => {
+  return (
+    <div className="subscription-section">
+      {/* rest of code here */}
+      <div className="card">
+        <div className="absolute right-2 bottom-2">
+          <Image
+            src="/images/logo-sdbs.png"
+            alt=""
+            width={72}
+            height={24}
+            className="opacity-80 object-contain"
+          />
+        </div>
+        {/* rest of code here */}
+      </div>
+      {/* rest of code here */}
+    </div>
+  );
+};
+
+export default SubscriptionSection;

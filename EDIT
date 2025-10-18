@@ -1,0 +1,500 @@
+import Link from "next/link"
+import Image from "next/image"
+import { Menu, ShoppingCart } from 'lucide-react'
+import { useState } from "react"
+
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Input } from "@/components/ui/input"
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false)
+  return (
+    <header className="sticky top-0 z-40 w-full border-b bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+      <div className="container flex h-16 items-center justify-between px-4 md:px-6">
+        <div className="flex items-center gap-3">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="lg:hidden bg-transparent" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[85vw] sm:w-[400px]">
+              <SheetHeader>
+                <SheetTitle>Butcher Supply</SheetTitle>
+              </SheetHeader>
+              <nav className="mt-6 grid gap-3">
+                <Link href="#shop" onClick={() => setOpen(false)} className="text-lg font-medium">Shop</Link>
+                <Link href="#subscriptions" onClick={() => setOpen(false)} className="text-lg font-medium">Boxes & Subscriptions</Link>
+                <Link href="#build-a-box" onClick={() => setOpen(false)} className="text-lg font-medium">Build a Box</Link>
+                <Link href="#about" onClick={() => setOpen(false)} className="text-lg font-medium">About Us</Link>
+                <Link href="/faq" onClick={() => setOpen(false)} className="text-lg font-medium">FAQ</Link>
+                <Link href="/delivery" onClick={() => setOpen(false)} className="text-lg font-medium">Delivery Policy</Link>
+                <Link href="/blog" onClick={() => setOpen(false)} className="text-lg font-medium">Blog</Link>
+              </nav>
+            </SheetContent>
+          </Sheet>
+          <Link href="/" className="flex items-center gap-2">
+            <Image
+              src="/images/logo-butcher-supply-dark.png"
+              alt="Butcher Supply logo"
+              width={112}
+              height={32}
+              className="h-8 w-auto object-contain"
+              priority
+            />
+            <span className="sr-only">Butcher Supply</span>
+          </Link>
+          <div className="hidden lg:flex items-center gap-6 ml-4">
+            <Link href="#shop" className="text-sm hover:text-rose-700 transition-colors">Shop</Link>
+            <Link href="#subscriptions" className="text-sm hover:text-rose-700 transition-colors">Boxes</Link>
+            <Link href="#build-a-box" className="text-sm hover:text-rose-700 transition-colors">Build a Box</Link>
+            <Link href="#about" className="text-sm hover:text-rose-700 transition-colors">About</Link>
+            <Link href="/faq" className="text-sm hover:text-rose-700 transition-colors">FAQ</Link>
+            <Link href="/delivery" className="text-sm hover:text-rose-700 transition-colors">Delivery</Link>
+            <Link href="/blog" className="text-sm hover:text-rose-700 transition-colors">Blog</Link>
+          </div>
+        </div>
+        <div className="hidden md:flex items-center gap-2">
+          <Input placeholder="Search cuts" className="w-44" aria-label="Search" />
+          <Button variant="ghost" size="icon" aria-label="Cart">
+            <ShoppingCart className="h-5 w-5" />
+          </Button>
+          <Button className="bg-rose-700 hover:bg-rose-800">Shop Now</Button>
+        </div>
+        <div className="md:hidden">
+          <Button variant="ghost" size="icon" aria-label="Cart">
+            <ShoppingCart className="h-5 w-5" />
+          </Button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+"use client"
+
+import Image from "next/image"
+import { useMemo, useState } from "react"
+import { MilkIcon as Cow, Drumstick, PiggyBankIcon as Pig, Leaf, Search, Star } from 'lucide-react'
+
+import { Input } from "@/components/ui/input"
+import { Slider } from "@/components/ui/slider"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { products as allProducts } from "@/lib/data"
+
+const CUT_TYPES = ["beef", "pork", "chicken", "lamb"] as const
+type CutType = (typeof CUT_TYPES)[number]
+
+export function ProductGrid() {
+  const [query, setQuery] = useState("")
+  const [types, setTypes] = useState<Set<CutType>>(new Set())
+  const [price, setPrice] = useState<[number, number]>([8, 40])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return allProducts.filter((p) => {
+      const matchQ = !q || p.name.toLowerCase().includes(q)
+      const matchT = types.size === 0 || types.has(p.type as CutType)
+      const matchP = p.price >= price[0] && p.price <= price[1]
+      return matchQ && matchT && matchP
+    })
+  }, [query, types, price])
+
+  function toggleType(t: CutType) {
+    setTypes((prev) => {
+      const next = new Set(prev)
+      if (next.has(t)) next.delete(t)
+      else next.add(t)
+      return next
+    })
+  }
+
+  return (
+    <div className="grid gap-6 md:grid-cols-[280px_1fr]">
+      <aside className="hidden md:block">
+        <FilterPanel
+          query={query}
+          setQuery={setQuery}
+          types={types}
+          toggleType={toggleType}
+          price={price}
+          setPrice={setPrice}
+        />
+      </aside>
+      <div className="md:hidden">
+        <Accordion type="single" collapsible>
+          <AccordionItem value="filters">
+            <AccordionTrigger>Filters</AccordionTrigger>
+            <AccordionContent>
+              <FilterPanel
+                query={query}
+                setQuery={setQuery}
+                types={types}
+                toggleType={toggleType}
+                price={price}
+                setPrice={setPrice}
+              />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </div>
+      <section aria-label="Products" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((p) => (
+          <Card
+            key={p.id}
+            className="group overflow-hidden transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5"
+          >
+            <CardHeader>
+              <CardTitle className="text-lg">{p.name}</CardTitle>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="bg-emerald-100 text-emerald-700">
+                  {p.badge}
+                </Badge>
+                <div className="flex items-center gap-1 text-amber-500 text-sm" aria-label={`${p.rating} out of 5 stars`}>
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  <span className="text-[13px] text-zinc-700">{p.rating.toFixed(1)}</span>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
+                <Image
+                  src={p.img || "/placeholder.svg"}
+                  alt={p.alt}
+                  fill
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                />
+                <div className="pointer-events-none absolute inset-0 flex items-end justify-end p-2">
+                  <Image
+                    src="/images/logo-butcher-supply-dark.png"
+                    alt=""
+                    width={88}
+                    height={28}
+                    className="opacity-0 group-hover:opacity-80 transition-opacity duration-300"
+                  />
+                </div>
+                </div>
+              <div className="mt-3 flex items-center justify-between">
+                <div className="text-sm text-muted-foreground">{p.weight}</div>
+                <div className="text-base font-semibold">${p.price.toFixed(2)}</div>
+              </div>
+            </CardContent>
+            <CardFooter className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs text-zinc-600">
+                {p.type === "beef" ? <Cow className="h-4 w-4" /> : null}
+                {p.type === "pork" ? <Pig className="h-4 w-4" /> : null}
+                {p.type === "chicken" ? <Drumstick className="h-4 w-4" /> : null}
+                {p.type === "lamb" ? <Leaf className="h-4 w-4" /> : null}
+                <span className="capitalize">{p.type}</span>
+              </div>
+              <Button size="sm" className="bg-rose-700 hover:bg-rose-800">Add to cart</Button>
+            </CardFooter>
+          </Card>
+        ))}
+        {filtered.length === 0 && (
+          <div className="col-span-full rounded-lg border p-6 text-center text-sm text-muted-foreground">
+            No products match your filters.
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function FilterPanel({
+  query,
+  setQuery,
+  types,
+  toggleType,
+  price,
+  setPrice,
+}: {
+  query: string
+  setQuery: (v: string) => void
+  types: Set<CutType>
+  toggleType: (t: CutType) => void
+  price: [number, number]
+  setPrice: (v: [number, number]) => void
+}) {
+  return (
+    <div className="rounded-lg border p-4 space-y-5">
+      <div className="space-y-2">
+        <label htmlFor="search" className="text-sm font-medium">Search</label>
+        <div className="relative">
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+          <Input id="search" placeholder="e.g. ribeye" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-8" />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <div className="text-sm font-medium">Type</div>
+        <div className="grid grid-cols-2 gap-2">
+          {CUT_TYPES.map((t) => (
+            <label key={t} className="flex items-center gap-2 rounded border p-2">
+              <Checkbox checked={types.has(t)} onCheckedChange={() => toggleType(t)} aria-label={`Filter ${t}`} />
+              <span className="capitalize text-sm">{t}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-medium">Price range</div>
+          <div className="text-sm text-muted-foreground">${price[0]} – ${price[1]}</div>
+        </div>
+        <Slider min={5} max={60} step={1} value={[price[0], price[1]]} onValueChange={(v) => setPrice([v[0] ?? price[0], v[1] ?? price[1]])} />
+      </div>
+      <div className="text-xs text-muted-foreground">All meats are vacuum sealed and flash-frozen for freshness.</div>
+    </div>
+  )
+}
+
+import Image from "next/image"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+
+const boxes = [
+  { id: "family", name: "Family Box", desc: "Balanced selection for weeknight dinners.", price: 139, img: "/placeholder.svg?height=900&width=1200", includes: ["Ribeyes", "Chicken thighs", "Pork chops", "Ground beef"] },
+  { id: "keto", name: "Keto Box", desc: "High-protein, low-carb favorites.", price: 159, img: "/placeholder.svg?height=900&width=1200", includes: ["Sirloin", "Bacon", "Sausages", "Salmon (optional)"] },
+  { id: "bbq", name: "BBQ Pit Box", desc: "For slow-smoked weekends and backyard feasts.", price: 179, img: "/placeholder.svg?height=900&width=1200", includes: ["Brisket", "Short ribs", "Pork shoulder", "Sausages"] },
+]
+
+export function SubscriptionSection() {
+  return (
+    <div className="grid gap-6 md:grid-cols-3">
+      {boxes.map((b) => (
+        <Card key={b.id} className="group overflow-hidden transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+          <CardHeader>
+            <CardTitle className="text-xl">{b.name}</CardTitle>
+            <p className="text-sm text-muted-foreground">{b.desc}</p>
+          </CardHeader>
+          <CardContent>
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg">
+              <Image src={b.img || "/placeholder.svg"} alt={`${b.name} image`} fill className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" sizes="(min-width: 768px) 33vw, 100vw" />
+              <div className="pointer-events-none absolute right-2 bottom-2">
+                <Image src="/images/logo-butcher-supply-dark.png" alt="" width={72} height={24} className="opacity-80" />
+              </div>
+            </div>
+            <ul className="mt-4 text-sm text-muted-foreground list-disc list-inside space-y-1">
+              {b.includes.map((i) => (<li key={i}>{i}</li>))}
+            </ul>
+          </CardContent>
+          <CardFooter className="flex items-center justify-between">
+            <div className="text-lg font-semibold">${b.price}</div>
+            <Button className="bg-rose-700 hover:bg-rose-800">Subscribe</Button>
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+import Image from "next/image"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+
+export function Hero() {
+  return (
+    <section className="relative">
+      <div className="relative h-[60dvh] min-h-[440px] w-full overflow-hidden">
+        <Image src="/placeholder.svg?height=1200&width=1920" alt="A rustic butcher&apos;s counter with curated cuts." fill priority className="object-cover" sizes="100vw" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/10" />
+        <div className="absolute inset-0">
+          <div className="container h-full px-4 md:px-6">
+            <div className="flex h-full items-center">
+              <div className="max-w-xl text-white space-y-4">
+                <div className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs backdrop-blur">
+                  Butcher Supply
+                </div>
+                <h1 className="text-3xl sm:text-5xl font-semibold leading-tight">Elevate Every Meal with Heritage Cuts</h1>
+                <p className="text-white/90 text-base sm:text-lg">Premium, ethically sourced meats with the tools and know‑how to cook them right.</p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <Button asChild className="bg-rose-700 hover:bg-rose-800"><Link href="#shop">Shop Prime Cuts</Link></Button>
+                  <Button asChild variant="secondary" className="bg-white/90 hover:bg-white text-zinc-900"><Link href="#subscriptions">Explore Boxes</Link></Button>
+                  <Button asChild variant="outline" className="border-white/60 text-white hover:bg-white/10 bg-transparent"><Link href="#build-a-box">Build Your Box</Link></Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+import Image from "next/image"
+
+export function About() {
+  return (
+    <section aria-labelledby="about" className="relative">
+      <div className="absolute inset-0 -z-10">
+        <Image src="/images/textures/wood.png" alt="" fill sizes="100vw" className="object-cover opacity-30" />
+      </div>
+      <div className="container px-4 md:px-6 py-12 md:py-16">
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl">
+            <Image src="/placeholder.svg?height=720&width=960" alt="Our shop with a rustic butcher counter." fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" />
+          </div>
+          <div className="space-y-4">
+            <h2 id="about" className="text-2xl md:3xl font-semibold tracking-tight">About Butcher Supply</h2>
+            <p className="text-muted-foreground">
+              Butcher Supply helps chefs, pitmasters, and home cooks with quality cuts, reliable tools, and seasoned expertise.
+              What started as a neighborhood counter has grown into a trusted source for premium meats and processing equipment.
+            </p>
+            <p className="text-muted-foreground">
+              We partner with small family farms who prioritize humane, sustainable practices. Our team hand‑cuts everything in‑house and shares recipes and techniques so you can turn great ingredients into unforgettable meals.
+            </p>
+            <ul className="grid grid-cols-2 gap-3 text-sm">
+              <li className="rounded-lg border bg-white px-3 py-2">Ethically sourced</li>
+              <li className="rounded-lg border bg-white px-3 py-2">Hand‑cut daily</li>
+              <li className="rounded-lg border bg-white px-3 py-2">Seasonings & supplies</li>
+              <li className="rounded-lg border bg-white px-3 py-2">Workshops & tips</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+import Image from "next/image"
+import { Instagram } from 'lucide-react'
+
+const FEED = Array.from({ length: 8 }).map((_, i) => ({
+  id: `ig-${i}`,
+  href: "https://instagram.com/",
+  src: `/placeholder.svg?height=600&width=600&query=close-up+meat+with+warm+lighting+${i + 1}`,
+  alt: "Instagram post",
+})
+
+export function InstagramFeed() {
+  return (
+    <section aria-labelledby="instagram" className="py-12 md:py-16">
+      <div className="container px-4 md:px-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 id="instagram" className="text-2xl md:text-3xl font-semibold tracking-tight">Follow us on Instagram</h2>
+          <a href="https://instagram.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm hover:underline underline-offset-4">
+            <Instagram className="h-4 w-4" /> @butchersupply
+          </a>
+        </div>
+        <div className="grid gap-2 grid-cols-2 sm:grid-cols-4">
+          {FEED.map((p) => (
+            <a key={p.id} href={p.href} target="_blank" rel="noreferrer" className="group relative block overflow-hidden rounded-md">
+              <Image src={p.src || "/placeholder.svg"} alt={p.alt} width={600} height={600} className="object-cover w-full h-auto transition-transform duration-300 group-hover:scale-105" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+import { SiteHeader } from "@/components/site-header"
+import { Hero } from "@/components/hero"
+import { ProductGrid } from "@/components/product-grid"
+import { SubscriptionSection } from "@/components/subscription-section"
+import { About } from "@/components/about"
+import { InstagramFeed } from "@/components/instagram-feed"
+
+export default function IndexPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <Hero />
+        <section id="shop" aria-labelledby="shop" className="bg-muted py-12 md:py-16">
+          <div className="container px-4 md:px-6">
+            <h2 className="text-3xl font-semibold tracking-tight mb-6">Shop Prime Cuts</h2>
+            <ProductGrid />
+          </div>
+        </section>
+        <section id="subscriptions" aria-labelledby="subscriptions" className="py-12 md:py-16">
+          <div className="container px-4 md:px-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-3xl font-semibold tracking-tight">Curated Boxes</h2>
+              <a href="#build-a-box" className="text-sm hover:underline underline-offset-4">Build your own box →</a>
+            </div>
+            <SubscriptionSection />
+          </div>
+        </section>
+        <About />
+        <InstagramFeed />
+      </main>
+      <footer className="border-t">
+    <div className="container px-4 md:px-6 py-10 grid gap-8 md:grid-cols-3">
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Image src="/images/logo-butcher-supply-dark.png" alt="Butcher Supply logo" width={128} height={36} className="h-9 w-auto object-contain" />
+          <div className="sr-only">Butcher Supply</div>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Ethically sourced, expertly prepared. From our farms to your table.
+        </p>
+      </div>
+      <nav className="grid grid-cols-2 gap-6 text-sm">
+        <div className="space-y-2">
+          <div className="font-medium">Shop</div>
+          <ul className="space-y-1">
+            <li><a href="#shop" className="hover:underline underline-offset-4">All Cuts</a></li>
+            <li><a href="#subscriptions" className="hover:underline underline-offset-4">Boxes</a></li>
+            <li><a href="#build-a-box" className="hover:underline underline-offset-4">Build a Box</a></li>
+          </ul>
+        </div>
+        <div className="space-y-2">
+          <div className="font-medium">Company</div>
+          <ul className="space-y-1">
+            <li><a href="#about" className="hover:underline underline-offset-4">About Us</a></li>
+            <li><a href="/faq" className="hover:underline underline-offset-4">FAQ</a></li>
+            <li><a href="/delivery" className="hover:underline underline-offset-4">Delivery Policy</a></li>
+            <li><a href="/blog" className="hover:underline underline-offset-4">Blog</a></li>
+          </ul>
+        </div>
+      </nav>
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Butcher Supply. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+    </>
+  )
+}
+
+export const metadata = { title: "FAQ - Butcher Supply" }
+
+export default function FAQPage() {
+  return (
+    <main className="container px-4 md:px-6 py-12 md:py-16">
+      <h1 className="text-3xl font-semibold tracking-tight mb-6">Frequently Asked Questions</h1>
+      <div className="prose prose-zinc max-w-3xl">
+        <h3>How is my order packed?</h3>
+        <p>We vacuum-seal and cold-pack your order with gel packs or dry ice depending on transit time.</p>
+        <h3>Where do you ship?</h3>
+        <p>We currently ship within the contiguous U.S. with 2–4 day delivery windows.</p>
+        <h3>What is your return policy?</h3>
+        <p>Due to the perishable nature of our products, we don’t accept returns, but if there’s an issue, contact us within 48 hours and we’ll make it right.</p>
+      </div>
+    </main>
+  )
+}
+
+export const metadata = { title: "Delivery Policy - Butcher Supply" }
+
+export default function DeliveryPolicyPage() {
+  return (
+    <main className="container px-4 md:px-6 py-12 md:py-16">
+      <h1 className="text-3xl font-semibold tracking-tight mb-6">Delivery Policy</h1>
+      <div className="prose prose-zinc max-w-3xl">
+        <p>Orders are processed within 1–2 business days. Transit typically takes 2–4 days depending on your location. We ship Monday–Wednesday to avoid weekend holds.</p>
+        <h3>Packaging</h3>
+        <p>All items are vacuum-sealed and insulated to maintain safe temperatures throughout transit.</p>
+        <h3>Tracking</h3>
+        <p>Once shipped, you’ll receive a tracking number. Please ensure someone is available to receive perishable packages.</p>
+      </div>
+    </main>
+  )
+}
